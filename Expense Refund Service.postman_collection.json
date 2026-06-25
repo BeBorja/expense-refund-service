@@ -1,0 +1,325 @@
+{
+  "info": {
+    "_postman_id": "7c4101d3-7fb0-4a6a-8c2f-98986d8bb9e0",
+    "name": "Expense Refund Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "17825341"
+  },
+  "item": [
+    {
+      "name": "worklow",
+      "item": [
+        {
+          "name": "1. Avvio del Processo (Employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const expense = pm.response.json();\r",
+                  "\r",
+                  "const processInstanceId = expense.id; \r",
+                  "\r",
+                  "pm.environment.set(\"process_instance_id\", processInstanceId);\r",
+                  "\r",
+                  "console.log(\"Process Instance ID mappato dinamicamente: \" + processInstanceId);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"employeeId\": 1,\r\n  \"amount\": 250.50,\r\n  \"description\": \"Trasferta tecnica di sviluppo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/expenseApproval?group=employee",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "expenseApproval"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "employee"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Recupero del Task ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();\r",
+                  "\r",
+                  "if (response && response.length > 0) {\r",
+                  "    pm.environment.set(\"task_id\", response[0].id);\r",
+                  "    console.log(\"Task ID salvato in automatico: \" + response[0].id);\r",
+                  "} else {\r",
+                  "    console.error(\"Nessun task trovato per l'employee!\");\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/expenseApproval/{{process_instance_id}}/tasks?group=employee",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "expenseApproval",
+                "{{process_instance_id}}",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "employee"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Completamento del Task \"Send Request\" (Group Employee)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"employeeId\": 1,\r\n  \"amount\": 250.50,\r\n  \"description\": \"Trasferta tecnica di sviluppo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/expenseApproval/{{process_instance_id}}/SendRequestTask/{{task_id}}?group=employee",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "expenseApproval",
+                "{{process_instance_id}}",
+                "SendRequestTask",
+                "{{task_id}}"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "employee"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Recupero del Task ID per il Manager (Group Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();\r",
+                  "\r",
+                  "if (response && response.length > 0) {\r",
+                  "    const managerTaskId = response[0].id;\r",
+                  "    \r",
+                  "    pm.environment.unset(\"task_id\");\r",
+                  "    pm.globals.unset(\"task_id\");\r",
+                  "    \r",
+                  "    pm.environment.set(\"task_id\", managerTaskId);\r",
+                  "    pm.globals.set(\"task_id\", managerTaskId);\r",
+                  "    \r",
+                  "    console.log(\"AUTOMAZIONE OK! Salato Task ID Manager: \" + managerTaskId);\r",
+                  "} else {\r",
+                  "    console.error(\"ERRORE: Nessun task trovato per il manager nella risposta!\");\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/expenseApproval/{{process_instance_id}}/tasks?group=manager",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "expenseApproval",
+                "{{process_instance_id}}",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "manager"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.1 Approvazione Manager",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"approved\": true,\r\n  \"managerComment\": \"Spesa approvata interamente tramite il flusso BPMN!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/expenseApproval/{{process_instance_id}}/ManagerApprovalTask/{{task_id}}?group=manager",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "expenseApproval",
+                "{{process_instance_id}}",
+                "ManagerApprovalTask",
+                "{{task_id}}"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "manager"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.2 Rifiuto Manager",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"approved\": false,\r\n  \"managerComment\": \"Spesa rifiutata: l'importo supera il budget previsto per questa trasferta.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/expenseApproval/{{process_instance_id}}/ManagerApprovalTask/{{task_id}}?group=manager",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "expenseApproval",
+                "{{process_instance_id}}",
+                "ManagerApprovalTask",
+                "{{task_id}}"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "manager"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Get All Expense Requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/expense-requests",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "expense-requests"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Expense Requests by Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/expense-requests/7",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "expense-requests",
+            "7"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "currentExpenseId",
+      "value": ""
+    }
+  ]
+}

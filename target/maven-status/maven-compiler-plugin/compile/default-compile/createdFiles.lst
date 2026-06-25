@@ -1,0 +1,10 @@
+com\esercitazione\expense\domain\entity\User.class
+com\esercitazione\expense\rest\dto\CreateExpenseDTO.class
+com\esercitazione\expense\repository\ExpenseRequestRepository.class
+com\esercitazione\expense\service\ExpenseService.class
+com\esercitazione\expense\domain\entity\ExpenseRequest.class
+com\esercitazione\expense\domain\Role.class
+com\esercitazione\expense\rest\dto\DecisionDTO.class
+com\esercitazione\expense\domain\ExpenseRequestStatus.class
+com\esercitazione\expense\rest\ExpenseResource.class
+com\esercitazione\expense\rest\dto\ExpenseResponseDTO.class

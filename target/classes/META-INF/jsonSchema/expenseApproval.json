@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2019-09/schema","type":"object","properties":{"amount":{"type":"number"},"approved":{"type":"boolean"},"description":{"type":"string"},"employeeId":{"type":"integer"},"expenseRequestId":{"type":"integer"},"managerComment":{"type":"string"}}}
